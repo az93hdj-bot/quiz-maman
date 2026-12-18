@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آزمون مامان گلم 💙</title>
+
+<style>
+* {
+box-sizing: border-box;
+font-family: Tahoma, sans-serif;
+}
+
+body {
+margin: 0;
+min-height: 100vh;
+display: flex;
+justify-content: center;
+align-items: center;
+padding: 20px;
+background: linear-gradient(135deg,#061b55,#087bcb,#55c9ff);
+color: white;
+}
+
+.card {
+width: 100%;
+max-width: 450px;
+padding: 30px 22px;
+border-radius: 25px;
+text-align: center;
+background: rgba(255,255,255,.15);
+border: 1px solid #ffffff50;
+box-shadow: 0 15px 40px #001b4655;
+}
+
+h1 {font-size: 25px;}
+p {line-height: 2;}
+
+input {
+width: 100%;
+padding: 15px;
+border: none;
+border-radius: 12px;
+text-align: center;
+font-size: 18px;
+margin: 15px 0;
+}
+
+button {
+width: 100%;
+padding: 15px;
+margin: 8px 0;
+border-radius: 13px;
+border: 1px solid #b9eaff;
+background: #ffffff20;
+color: white;
+font-size: 15px;
+cursor: pointer;
+}
+
+button.selected {
+background: #b9eaff;
+color: #06376c;
+}
+
+.main {
+background: #48caff;
+color: #06376c;
+font-weight: bold;
+border: none;
+}
+
+.hidden {display:none;}
+
+#score {
+font-size: 55px;
+color: #8ceaff;
+font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<div id="login">
+<h1>💙 سلام مامان گلم 😍</h1>
+<p>برای ورود به آزمون رمز تاریخ تولدم رو وارد کن!</p>
+<input id="password" type="password" placeholder="رمز ورود" inputmode="numeric">
+<button class="main" onclick="login()">ورود به آزمون 💙</button>
+<p id="error"></p>
+</div>
+
+<div id="quiz" class="hidden">
+<p id="number"></p>
+<h1 id="question"></h1>
+<div id="options"></div>
+<p id="warning"></p>
+<button class="main" onclick="nextQuestion()">سوال بعدی ←</button>
+</div>
+
+<div id="result" class="hidden">
+<h1>🏆 نتیجه آزمون مامان</h1>
+<div id="score"></div>
+<h2 id="message"></h2>
+<p>ممنون که توی آزمونم شرکت کردی مامان جان ❤️</p>
+<button class="main" onclick="location.reload()">امتحان دوباره 🔄</button>
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+{
+title:"مامان گلم چطوری؟ 😍",
+options:[
+"الف) خوبم، تو چطوری؟",
+"ب) اصلاً خوب نیستم"
+],
+answer:0
+},
+{
+title:"غذای مورد علاقه‌م چیه؟ 🍽️",
+options:[
+"الف) کوبیده",
+"ب) فست فود",
+"ج) قورمه سبزی",
+"پ) همه موارد"
+],
+answer:3
+},
+{
+title:"من چطور پسری هستم؟ 😎",
+options:[
+"الف) خوب و باهوش",
+"ب) خنگ، بدرد نخور",
+"ج) متوسط",
+"پ) احمق خنگ بی‌لیاقت"
+],
+answer:2
+},
+{
+title:"سوال نهایی 💙 ازم راضی هستی؟ من نمیتونم ببینم جوابتو ولی تو چرا!",
+options:[
+"الف) بله عشق مامان",
+"ب) نه زیاد ولی خوب هستی",
+"ج) چه بگم والا همیشه کثیفی",
+"پ) شلخته نامرتب نه"
+],
+answer:0
+}
+];
+
+let current = 0;
+let answers = [];
+
+function login() {
+let pass = document.getElementById("password").value;
+
+if(pass === "۱۳۹۲" || pass === "1392") {
+document.getElementById("login").classList.add("hidden");
+document.getElementById("quiz").classList.remove("hidden");
+showQuestion();
+} else {
+document.getElementById("error").innerText = "رمز اشتباهه مامان جان! 💙";
+}
+}
+
+function showQuestion() {
+let q = questions[current];
+
+document.getElementById("number").innerText =
+"سوال " + (current+1) + " از 4";
+
+document.getElementById("question").innerText = q.title;
+document.getElementById("warning").innerText = "";
+
+let area = document.getElementById("options");
+area.innerHTML = "";
+
+q.options.forEach((option,index) => {
+let btn = document.createElement("button");
+btn.innerText = option;
+
+if(answers[current] === index) {
+btn.classList.add("selected");
+}
+
+btn.onclick = function() {
+answers[current] = index;
+
+document.querySelectorAll("#options button")
+.forEach(b => b.classList.remove("selected"));
+
+btn.classList.add("selected");
+};
+
+area.appendChild(btn);
+});
+
+document.querySelector("#quiz .main").innerText =
+current === 3 ? "دیدن نتیجه 🏆" : "سوال بعدی ←";
+}
+
+function nextQuestion() {
+
+if(answers[current] === undefined) {
+document.getElementById("warning").innerText =
+"اول یکی از گزینه ها رو انتخاب کن مامان جان 💙";
+return;
+}
+
+if(current < 3) {
+current++;
+showQuestion();
+} else {
+showResult();
+}
+}
+
+function showResult() {
+
+let score = 0;
+
+questions.forEach((q,index) => {
+if(answers[index] === q.answer) score++;
+});
+
+document.getElementById("quiz").classList.add("hidden");
+document.getElementById("result").classList.remove("hidden");
+
+document.getElementById("score").innerText = score + " / 4";
+
+let messages = [
+"مامان بیا دوباره امتحان بده 😂💙",
+"باید بیشتر منو بشناسی مامان 😁",
+"آفرین مامان جان ❤️",
+"تو بهترین مامان دنیایی! 😍💙",
+"تو فوق‌العاده‌ای مامان! 🏆❤️"
+];
+
+document.getElementById("message").innerText = messages[score];
+}
+
+</script>
+
+</body>
+</html>
